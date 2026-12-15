@@ -7,10 +7,11 @@
 	import '$lib/theme/theme.css';
 	import '$lib/theme/theme.svelte';
 	import { page } from '$app/state';
+	import { withBase, withoutBase } from '$lib/paths';
 
 	let { children } = $props();
 
-	let faviconHref = $state('/server-icon.png');
+	let faviconHref = $state(withBase('/server-icon.png'));
 
 	$effect(() => {
 		loadBranding();
@@ -21,10 +22,11 @@
 		image.onerror = () => {
 			faviconHref = fallbackFavicon;
 		};
-		image.src = '/server-icon.png';
+		image.src = withBase('/server-icon.png');
 	});
 
-	const home = $derived(page.url.pathname === '/');
+	const path = $derived(withoutBase(page.url.pathname));
+	const home = $derived(path === '/');
 
 	const links = $derived([
 		{ href: '/', label: t('nav.home') },
@@ -37,9 +39,9 @@
 
 	function active(href: string) {
 		if (href === '/') {
-			return page.url.pathname === '/';
+			return path === '/';
 		}
-		return page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
+		return path === href || path.startsWith(`${href}/`);
 	}
 </script>
 
@@ -62,7 +64,7 @@
 		{/if}
 		<nav class="menu">
 			{#each links as link}
-				<a class="mc-btn" class:on={active(link.href)} href={link.href}>{link.label}</a>
+				<a class="mc-btn" class:on={active(link.href)} href={withBase(link.href)}>{link.label}</a>
 			{/each}
 			<LanguageSwitcher />
 			<ThemeSwitcher />

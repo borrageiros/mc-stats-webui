@@ -1,5 +1,6 @@
 import advancementLang from '$lib/mc/advancementLang.json';
 import { i18n, type Locale } from '$lib/i18n/i18n.svelte';
+import { withBase } from '$lib/paths';
 
 const dictionaries = advancementLang as Record<string, Record<string, string>>;
 
@@ -36,11 +37,11 @@ export function advancementTabTitle(tab: string, fallback = tab) {
 }
 
 export function advancementHref(id: string) {
-	return `/advancements/${id
+	return withBase(`/advancements/${id
 		.replace(':', '/')
 		.split('/')
 		.map((part) => encodeURIComponent(part))
-		.join('/')}`;
+		.join('/')}`);
 }
 
 export function matchesAdvancementQuery(

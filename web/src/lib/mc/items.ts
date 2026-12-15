@@ -1,4 +1,5 @@
 import iconMap from './icons.json';
+import { withBase } from '$lib/paths';
 
 const icons = iconMap as Record<string, string>;
 
@@ -48,7 +49,7 @@ export function itemTextureUrls(id: string): string[] {
 			urls.push(candidate);
 		}
 	}
-	return urls;
+	return urls.map(withBase);
 }
 
 export function itemTexture(id: string): string | undefined {

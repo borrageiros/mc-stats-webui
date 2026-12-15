@@ -7,6 +7,7 @@
 	import SearchField from '$lib/components/SearchField.svelte';
 	import { pageTitle, t } from '$lib/i18n/i18n.svelte';
 	import type { PlayerSummary } from '$lib/types';
+	import { withBase } from '$lib/paths';
 
 	type SortKey = 'name' | 'hours' | 'rate' | 'score' | 'done';
 	type SortDir = 'asc' | 'desc';
@@ -87,7 +88,7 @@
 	}
 
 	function hrefFor(name: string) {
-		return `/players/${encodeURIComponent(name)}`;
+		return withBase(`/players/${encodeURIComponent(name)}`);
 	}
 
 	function openRow(event: MouseEvent, name: string) {

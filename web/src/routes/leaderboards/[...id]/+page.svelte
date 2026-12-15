@@ -12,6 +12,7 @@
 	import { boardHint, i18n, pageTitle, t, tDynamic } from '$lib/i18n/i18n.svelte';
 	import type { LeaderboardResponse } from '$lib/types';
 	import { parseVanillaBoardId, vanillaHint, vanillaIcon, vanillaLabel } from '$lib/vanillaStats';
+	import { withBase } from '$lib/paths';
 
 	let board = $state<LeaderboardResponse | null>(null);
 	let failed = $state(false);
@@ -118,7 +119,7 @@
 		<ol>
 			{#each shown as entry}
 				<li>
-					<a class="slot" href="/players/{encodeURIComponent(entry.name)}">
+					<a class="slot" href={withBase(`/players/${encodeURIComponent(entry.name)}`)}>
 						<span class="rank">{entry.rank}</span>
 						<PlayerSkin uuid={entry.uuid} variant="head" scale={5} />
 						<span class="name">{entry.name}</span>

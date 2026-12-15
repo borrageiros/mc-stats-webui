@@ -10,6 +10,7 @@
 	import { branding } from '$lib/branding.svelte';
 	import { boardHint, i18n, pageTitle, t, tDynamic } from '$lib/i18n/i18n.svelte';
 	import type { LeaderboardResponse } from '$lib/types';
+	import { withBase } from '$lib/paths';
 
 	const rankingIds = ['champion', 'dedicated', 'efficient'] as const;
 	type RankingId = (typeof rankingIds)[number];
@@ -89,7 +90,7 @@
 				<ol>
 					{#each shown as entry}
 						<li>
-							<a class="slot" href="/players/{encodeURIComponent(entry.name)}">
+							<a class="slot" href={withBase(`/players/${encodeURIComponent(entry.name)}`)}>
 								<span class="rank">{entry.rank}</span>
 								<PlayerSkin uuid={entry.uuid} variant="head" scale={5} />
 								<span class="player">{entry.name}</span>

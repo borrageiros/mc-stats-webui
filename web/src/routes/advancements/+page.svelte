@@ -9,6 +9,7 @@
 	import SearchField from '$lib/components/SearchField.svelte';
 	import { cappedResults, deferredValue } from '$lib/search.svelte';
 	import type { AdvancementInfo, AdvancementTab, LeaderboardResponse } from '$lib/types';
+	import { withBase } from '$lib/paths';
 
 	let catalog = $state<AdvancementInfo[]>([]);
 	let tabs = $state<AdvancementTab[]>([]);
@@ -83,7 +84,7 @@
 	{#if ranking && ranking.entries.length > 0}
 		<HomePodium entries={ranking.entries} hint={hint} />
 		<div class="most">
-			<a class="mc-btn" href="/advancements/most">{t('advancements.most')}</a>
+			<a class="mc-btn" href={withBase('/advancements/most')}>{t('advancements.most')}</a>
 		</div>
 	{/if}
 

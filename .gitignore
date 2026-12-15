@@ -46,5 +46,7 @@ web/node_modules/
 web/.svelte-kit/
 web/build/
 web/static/mc/
+web/src/lib/mc/icons.json
+web/src/lib/mc/advancementLang.json
 .yarn/
 docs

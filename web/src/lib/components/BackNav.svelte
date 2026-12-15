@@ -3,23 +3,25 @@
 	import { page } from '$app/state';
 	import Icon from '$lib/components/Icon.svelte';
 	import { t } from '$lib/i18n/i18n.svelte';
+	import { withBase, withoutBase } from '$lib/paths';
 
 	let fromPath = $state<string | null>(null);
 
 	afterNavigate(({ from }) => {
-		fromPath = from ? `${from.url.pathname}${from.url.search}` : null;
+		fromPath = from?.url ? `${from.url.pathname}${from.url.search}` : null;
 	});
 
+	const path = $derived(withoutBase(page.url.pathname));
 	const fallbackPath = $derived(
-		/^\/leaderboards\/.+/.test(page.url.pathname)
+		/^\/leaderboards\/.+/.test(path)
 			? '/leaderboards'
-			: /^\/advancements\/.+/.test(page.url.pathname)
+			: /^\/advancements\/.+/.test(path)
 				? '/advancements'
-				: /^\/players\/.+/.test(page.url.pathname)
+				: /^\/players\/.+/.test(path)
 					? '/players'
 					: '/'
 	);
-	const href = $derived(fromPath ?? fallbackPath);
+	const href = $derived(fromPath ?? withBase(fallbackPath));
 	const label = $derived(t('nav.back'));
 
 	function onBack(event: MouseEvent) {

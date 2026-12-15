@@ -1,3 +1,5 @@
+import { withBase } from '$lib/paths';
+
 export type PlayerTextures = {
 	name: string;
 	uuid: string;
@@ -42,11 +44,11 @@ export function mojangProfileUrl(uuid: string): string {
 
 export function viaMojangProxy(url: string): string {
 	if (url.startsWith(SESSION_ORIGIN)) {
-		return `/mojang${url.slice(SESSION_ORIGIN.length)}`;
+		return withBase(`/mojang${url.slice(SESSION_ORIGIN.length)}`);
 	}
 	const parsed = new URL(url);
 	if (parsed.hostname === 'textures.minecraft.net') {
-		return `/mojang/textures${parsed.pathname}`;
+		return withBase(`/mojang/textures${parsed.pathname}`);
 	}
 	return url;
 }

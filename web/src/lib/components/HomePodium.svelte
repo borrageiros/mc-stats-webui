@@ -4,6 +4,7 @@
 	import Tooltip from '$lib/components/Tooltip.svelte';
 	import { t } from '$lib/i18n/i18n.svelte';
 	import type { LeaderboardEntry } from '$lib/types';
+	import { withBase } from '$lib/paths';
 
 	let {
 		entries,
@@ -36,7 +37,7 @@
 
 {#snippet plate(entry: LeaderboardEntry | null, medal: Medal)}
 	{#if entry}
-		<a class="place {medal}" href="/players/{encodeURIComponent(entry.name)}">
+		<a class="place {medal}" href={withBase(`/players/${encodeURIComponent(entry.name)}`)}>
 			<div class="figure">
 				<PlayerSkin uuid={entry.uuid} variant="body" presentation="podium" controls={false} />
 			</div>

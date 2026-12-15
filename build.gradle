@@ -3,6 +3,15 @@ plugins {
 	id 'maven-publish'
 }
 
+def mcVersionFile = file("versions/${mc}.properties")
+if (!mcVersionFile.exists()) {
+	throw new GradleException("Unknown Minecraft version '${mc}': versions/${mc}.properties does not exist")
+}
+def mcVersion = new Properties()
+mcVersionFile.withInputStream { mcVersion.load(it) }
+ext.minecraft_version = mcVersion.minecraft_version
+ext.fabric_api_version = mcVersion.fabric_api_version
+
 version = "${project.mod_version}+${project.minecraft_version}"
 group = project.group
 
@@ -18,6 +27,8 @@ repositories {
 	// for more information about repositories.
 }
 
+sourceSets.main.java.srcDir "src/compat/${mcVersion.compat}/java"
+
 loom {
 	splitEnvironmentSourceSets()
 
@@ -27,10 +38,18 @@ loom {
 			sourceSet sourceSets.client
 		}
 	}
+
+	runs {
+		// Used by scripts/demo.py: a server with made-up players whose API responses feed the demo site
+		demoServer {
+			server()
+			runDir 'build/demo/server'
+		}
+	}
 }
 
 dependencies {
-	// To change the versions see the gradle.properties file
+	// To change the versions see the gradle.properties and versions/*.properties files
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 

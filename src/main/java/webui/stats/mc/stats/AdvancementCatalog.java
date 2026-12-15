@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStackTemplate;
+import webui.stats.mc.compat.DisplayCompat;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -69,8 +70,8 @@ public final class AdvancementCatalog {
 						tab,
 						new AdvancementTab(
 							tab,
-							root != null ? plain(root.title()) : tab,
-							root != null ? itemId(root.icon()) : itemId(info.icon())
+							root != null ? plain(DisplayCompat.title(root)) : tab,
+							root != null ? itemId(DisplayCompat.icon(root)) : itemId(DisplayCompat.icon(info))
 						)
 					);
 				}
@@ -78,11 +79,11 @@ public final class AdvancementCatalog {
 					new AdvancementInfo(
 						id,
 						tab,
-						plain(info.title()),
-						plain(info.description()),
-						itemId(info.icon()),
-						frame(info.type()),
-						info.hidden()
+						plain(DisplayCompat.title(info)),
+						plain(DisplayCompat.description(info)),
+						itemId(DisplayCompat.icon(info)),
+						frame(DisplayCompat.type(info)),
+						DisplayCompat.hidden(info)
 					)
 				);
 			}

@@ -14,9 +14,10 @@ import type {
 	StatusResponse
 } from './types';
 import { parseVanillaBoardId } from './vanillaStats';
+import { apiUrl } from '$lib/paths';
 
 async function getJson<T>(path: string): Promise<T> {
-	const response = await fetch(path);
+	const response = await fetch(apiUrl(path));
 	const contentType = response.headers.get('content-type') ?? '';
 	if (!contentType.includes('application/json') || !response.ok) {
 		throw new Error('unavailable');

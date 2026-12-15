@@ -6,7 +6,9 @@ A **Fabric server mod** that embeds a small web UI + API. Players open it in a b
 
 ![Ranking home screenshot](screenshots/screenshot.png)
 
-## [MORE SCREENSHOTS](screenshots/README.md)
+## 🎮 [LIVE DEMO](https://borrageiros.github.io/mc-stats-webui/)
+
+## 📸 [MORE SCREENSHOTS](screenshots/README.md)
 
 ## ✨ Features
 
@@ -34,9 +36,10 @@ More detail: [endpoints](docs/endpoints.md) · [stats & champion](docs/stats-ana
 
 ## 🛠️ Development
 
-**Needs:** Java 25 · Node 24+ · [Yarn via Corepack](https://yarnpkg.com/corepack) · Fabric 26.2
+**Needs:** Java 25 · Node 24+ · [Yarn via Corepack](https://yarnpkg.com/corepack) · Python 3 · Fabric 26.1, 26.2 or 26.3
 
 ```bash
+./gradlew extractMcTextures   # once, and after switching Minecraft version
 cd web
 corepack yarn install
 corepack yarn dev
@@ -45,7 +48,27 @@ corepack yarn dev
 UI: `http://localhost:5173` (proxies `/api` → `25580`)
 
 ```bash
-./gradlew build
+./gradlew build               # default version (mc in gradle.properties)
+./gradlew build -Pmc=26.1     # one specific version
+python scripts/build_all.py   # every version
 ```
 
+Jars end up in `build/libs/`, one per Minecraft version.
+
+Each supported version has a file in `versions/`. Code that differs between versions lives in `src/compat/`; everything else is shared. To release, set `mod_version` in `gradle.properties` and push a tag such as `v1.2.2`: GitHub Actions builds every version and publishes a single release with all the jars.
+
+### Demo site
+
+`scripts/demo.py` runs the real mod on a throwaway server with made-up players, saves its API responses as static files and builds the same UI on top, so the demo always matches the mod. Running it accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA).
+
+```bash
+python scripts/demo.py --serve   # http://localhost:4173
+```
+
+On every push to `main`, GitHub Actions publishes it to GitHub Pages (set **Settings → Pages → Source** to *GitHub Actions* once). In the UI, build links and asset URLs with `withBase()` from `web/src/lib/paths.ts`: the demo does not live at the site root.
+
 The SvelteKit UI is built static and shipped **inside the JAR**.
+
+## 📄 License
+
+[MIT](LICENSE). Minecraft textures and other game assets belong to Mojang and are not covered by it.
