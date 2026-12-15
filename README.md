@@ -55,7 +55,7 @@ python scripts/build_all.py   # every version
 
 Jars end up in `build/libs/`, one per Minecraft version.
 
-Each supported version has a file in `versions/`. Code that differs between versions lives in `src/compat/`; everything else is shared. To release, set `mod_version` in `gradle.properties` and push a tag such as `v1.2.2`: GitHub Actions builds every version and publishes a single release with all the jars.
+Each supported version has a file in `versions/`. Code that differs between versions lives in `src/compat/`; everything else is shared. To release, set `mod_version` in `gradle.properties` and push one tag per Minecraft version, such as `v1.2.2+26.1`: GitHub Actions builds that version and publishes its release.
 
 ### Demo site
 

@@ -6,30 +6,26 @@ on:
       - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  versions:
-    runs-on: ubuntu-24.04
-    outputs:
-      list: ${{ steps.list.outputs.list }}
-    steps:
-      - name: checkout repository
-        uses: actions/checkout@v6
-
-      - name: list minecraft versions
-        id: list
-        run: echo "list=$(ls versions/*.properties | xargs -n1 basename -s .properties | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
-
   build:
-    needs: versions
     runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        minecraft: ${{ fromJSON(needs.versions.outputs.list) }}
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
+
+      # Tags look like v1.2.2+26.1: mod version + Minecraft version
+      - name: read versions from tag
+        id: version
+        run: |
+          minecraft="${GITHUB_REF_NAME##*+}"
+          mod="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')"
+          if [ "$GITHUB_REF_NAME" != "v$mod+$minecraft" ] || [ ! -f "versions/$minecraft.properties" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match mod_version $mod and a file in versions/"
+            exit 1
+          fi
+          echo "minecraft=$minecraft" >> "$GITHUB_OUTPUT"
 
       - name: validate gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
@@ -59,32 +55,12 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: build
-        run: ./gradlew build -Pmc=${{ matrix.minecraft }}
-
-      - name: upload jar
-        uses: actions/upload-artifact@v4
-        with:
-          name: jar-${{ matrix.minecraft }}
-          path: build/libs/mc-stats-webui-*.jar
-          if-no-files-found: error
-
-  release:
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - name: download jars
-        uses: actions/download-artifact@v4
-        with:
-          pattern: jar-*
-          path: jars
-          merge-multiple: true
+        run: ./gradlew build -Pmc="${{ steps.version.outputs.minecraft }}"
 
       - name: publish github release
         uses: softprops/action-gh-release@v2
         with:
-          files: jars/*.jar
+          files: build/libs/mc-stats-webui-*.jar
           fail_on_unmatched_files: true
           generate_release_notes: true
         env:
