@@ -1,6 +1,7 @@
 import { t, tDynamic } from '$lib/i18n/i18n.svelte';
 import type { MessageKey } from '$lib/i18n/messages/es';
 import type { VanillaStat } from '$lib/types';
+import { withBase } from '$lib/paths';
 
 export const vanillaGroups = [
 	'custom',
@@ -188,7 +189,7 @@ export const vanillaGroupIcons: Record<VanillaGroup, string> = {
 };
 
 export function vanillaBoardHref(group: VanillaGroup, id: string): string {
-	return `/leaderboards/${group}/${encodeURIComponent(id)}`;
+	return withBase(`/leaderboards/${group}/${encodeURIComponent(id)}`);
 }
 
 export function parseVanillaBoardId(id: string): { group: VanillaGroup; id: string } | null {

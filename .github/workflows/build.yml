@@ -6,11 +6,27 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build:
+  versions:
     runs-on: ubuntu-24.04
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+
+      - name: list minecraft versions
+        id: list
+        run: echo "list=$(ls versions/*.properties | xargs -n1 basename -s .properties | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: versions
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        minecraft: ${{ fromJSON(needs.versions.outputs.list) }}
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -43,15 +59,33 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: build
-        run: ./gradlew build
+        run: ./gradlew build -Pmc=${{ matrix.minecraft }}
+
+      - name: upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: jar-${{ matrix.minecraft }}
+          path: build/libs/mc-stats-webui-*.jar
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: download jars
+        uses: actions/download-artifact@v4
+        with:
+          pattern: jar-*
+          path: jars
+          merge-multiple: true
 
       - name: publish github release
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            build/libs/mc-stats-webui-*.jar
-            !build/libs/*-sources.jar
-            !build/libs/*-dev*.jar
+          files: jars/*.jar
+          fail_on_unmatched_files: true
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

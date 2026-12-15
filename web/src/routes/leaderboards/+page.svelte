@@ -15,6 +15,7 @@
 		vanillaLabel,
 		type VanillaGroup
 	} from '$lib/vanillaStats';
+	import { withBase } from '$lib/paths';
 
 	let query = $state('');
 	let catalog = $state<LeaderboardsResponse | null>(null);
@@ -146,7 +147,7 @@
 				</h2>
 				<div class="grid">
 					{#each section.boards as board}
-						<a class="mc-btn" href="/leaderboards/{board.id}">
+						<a class="mc-btn" href={withBase(`/leaderboards/${board.id}`)}>
 							<McItem id={board.icon} compact />
 							<span>{tDynamic('leaderboard', board.id)}</span>
 						</a>

@@ -3,6 +3,12 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 import { serverIcon } from './server-icon-plugin.js';
 
+declare const process: { env: Record<string, string | undefined> };
+
+// Set by scripts/demo.py to build the public demo instead of the site bundled in the mod
+const demo = Boolean(process.env.VITE_DEMO);
+const outDir = demo ? 'build-demo' : 'build';
+
 export default defineConfig({
 	server: {
 		port: 5173,
@@ -33,12 +39,14 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			paths: {
-				relative: false
+				relative: false,
+				base: (process.env.BASE_PATH ?? '') as '' | `/${string}`
 			},
 			adapter: adapter({
-				pages: 'build',
-				assets: 'build',
-				fallback: '200.html',
+				pages: outDir,
+				assets: outDir,
+				// GitHub Pages serves 404.html for unknown paths, which lets the client router take over
+				fallback: demo ? '404.html' : '200.html',
 				precompress: false,
 				strict: true
 			})

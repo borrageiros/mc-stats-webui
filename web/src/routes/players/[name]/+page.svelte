@@ -24,6 +24,7 @@
 		visibleVanilla,
 		type VanillaGroup
 	} from '$lib/vanillaStats';
+	import { withBase } from '$lib/paths';
 
 	let player = $state<PlayerDetail | null>(null);
 	let catalog = $state<AdvancementInfo[]>([]);
@@ -324,7 +325,7 @@
 				<div class="tiles">
 					{#each group.boards as stat}
 						{@const row = player.stats[stat.id]}
-						<a class="tile slot" class:zero={!row || row.value <= 0} href="/leaderboards/{stat.id}">
+						<a class="tile slot" class:zero={!row || row.value <= 0} href={withBase(`/leaderboards/${stat.id}`)}>
 							<span class="glyph">
 								<McItem id={stat.icon} />
 							</span>

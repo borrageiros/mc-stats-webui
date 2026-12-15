@@ -1,0 +1,63 @@
+name: demo
+
+# Rebuilds the public demo from the current mod and web code.
+# Needs Settings > Pages > Source set to "GitHub Actions".
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+
+      - name: setup node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: enable corepack
+        run: corepack enable
+
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: build demo
+        run: python3 scripts/demo.py --base "${{ github.event.repository.name }}"
+
+      - name: upload site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: web/build-demo
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: deploy to github pages
+        id: deployment
+        uses: actions/deploy-pages@v4

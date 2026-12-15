@@ -23,6 +23,7 @@
 		vanillaLabel,
 		type VanillaGroup
 	} from '$lib/vanillaStats';
+	import { withBase } from '$lib/paths';
 
 	type Side = 'a' | 'b' | 'tie';
 
@@ -163,7 +164,7 @@
 		if (nextRight) {
 			params.set('b', nextRight);
 		}
-		goto(`/compare?${params.toString()}`, { replaceState: true, keepFocus: true });
+		goto(withBase(`/compare?${params.toString()}`), { replaceState: true, keepFocus: true });
 	}
 
 	function winner(a: number, b: number, lowerWins = false): Side {
@@ -270,7 +271,7 @@
 				id: 'champion',
 				icon: 'minecraft:nether_star',
 				label: tDynamic('leaderboard', 'champion'),
-				href: '/leaderboards/champion',
+				href: withBase('/leaderboards/champion'),
 				a: aPlayer.championScore,
 				b: bPlayer.championScore,
 				displayA: aPlayer.championDisplay,
@@ -285,7 +286,7 @@
 				id: 'play-time',
 				icon: 'minecraft:clock',
 				label: t('player.playTime'),
-				href: '/leaderboards/play-time',
+				href: withBase('/leaderboards/play-time'),
 				a: aPlayer.playHours,
 				b: bPlayer.playHours,
 				displayA: aPlayer.playHoursDisplay,
@@ -300,7 +301,7 @@
 				id: 'score-per-hour',
 				icon: 'minecraft:experience_bottle',
 				label: t('player.scorePerHour'),
-				href: '/leaderboards/efficient',
+				href: withBase('/leaderboards/efficient'),
 				a: aPlayer.scorePerHour,
 				b: bPlayer.scorePerHour,
 				displayA: aPlayer.scorePerHourDisplay,
@@ -315,7 +316,7 @@
 				id: 'advancements',
 				icon: 'minecraft:experience_bottle',
 				label: t('player.advancements'),
-				href: '/advancements/most',
+				href: withBase('/advancements/most'),
 				a: aPlayer.advancements?.done ?? 0,
 				b: bPlayer.advancements?.done ?? 0,
 				displayA: t('advancements.doneOf', {
@@ -382,7 +383,7 @@
 							id: board.id,
 							icon: board.icon,
 							label: tDynamic('leaderboard', board.id),
-							href: `/leaderboards/${board.id}`,
+							href: withBase(`/leaderboards/${board.id}`),
 							a: a?.value ?? 0,
 							b: b?.value ?? 0,
 							displayA: a?.display ?? '0',

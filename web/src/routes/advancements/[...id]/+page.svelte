@@ -11,6 +11,7 @@
 	import Tooltip from '$lib/components/Tooltip.svelte';
 	import { boardHint, formatWhen, pageTitle, t } from '$lib/i18n/i18n.svelte';
 	import type { AdvancementDetailResponse, LeaderboardResponse } from '$lib/types';
+	import { withBase } from '$lib/paths';
 
 	let board = $state<LeaderboardResponse | null>(null);
 	let detail = $state<AdvancementDetailResponse | null>(null);
@@ -122,7 +123,7 @@
 			<ol>
 				{#each shown as entry}
 					<li>
-						<a class="slot" href="/players/{encodeURIComponent(entry.name)}">
+						<a class="slot" href={withBase(`/players/${encodeURIComponent(entry.name)}`)}>
 							<span class="rank">{entry.rank}</span>
 							<PlayerSkin uuid={entry.uuid} variant="head" scale={5} />
 							<span class="name">{entry.name}</span>
